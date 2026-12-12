@@ -1,0 +1,523 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WHAT IF? — Savollar olami</title>
+<style>
+:root{
+  --bg:#090a0f;--card:#13151e;--card2:#1b1e29;--text:#f4f4f8;
+  --muted:#a0a4b4;--line:#292d3a;--accent:#9875ff;--accent2:#7650ed;
+}
+body.light{
+  --bg:#f3f4f9;--card:#fff;--card2:#eceef5;--text:#191a24;
+  --muted:#687083;--line:#dfe2eb;--accent:#7553e8;--accent2:#6542db;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:Arial,sans-serif;transition:.2s}
+button,input{font:inherit}
+button{cursor:pointer}
+.container{width:min(1120px,92%);margin:auto}
+header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav{height:70px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:900;letter-spacing:-1px}
+.logo span{color:var(--accent)}
+.theme{width:44px;height:44px;border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:20px}
+.hero{text-align:center;padding:85px 0 65px}
+.tag{display:inline-block;border:1px solid var(--line);padding:9px 15px;border-radius:30px;color:var(--accent);font-size:12px;font-weight:bold}
+.hero h1{font-size:clamp(43px,8vw,82px);line-height:1.05;margin:25px 0 18px;letter-spacing:-4px}
+.hero h1 span{color:var(--accent)}
+.hero p{max-width:620px;margin:auto;color:var(--muted);line-height:1.8}
+.actions{display:flex;justify-content:center;gap:12px;margin-top:27px;flex-wrap:wrap}
+.primary,.secondary{padding:13px 19px;border-radius:11px;font-weight:bold;border:1px solid var(--line)}
+.primary{background:var(--accent2);color:white;border-color:var(--accent2)}
+.secondary{background:var(--card);color:var(--text)}
+button:hover{filter:brightness(1.12)}
+.stats{display:flex;justify-content:center;gap:45px;margin-top:40px;flex-wrap:wrap}
+.stats strong{display:block;font-size:25px}
+.stats small{color:var(--muted)}
+section.questions{padding:20px 0 85px}
+.heading{margin-bottom:23px}
+.heading h2{font-size:29px}
+.heading p{color:var(--muted);font-size:13px;margin-top:7px}
+.toolbar{display:flex;gap:10px;margin-bottom:15px;flex-wrap:wrap}
+.search{flex:1;min-width:200px;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:13px;color:var(--text);outline:none}
+.search:focus{border-color:var(--accent)}
+.filter{background:var(--card);color:var(--muted);border:1px solid var(--line);border-radius:11px;padding:0 15px}
+.filter.active{background:var(--accent2);color:white;border-color:var(--accent2)}
+.categories{display:flex;gap:8px;overflow-x:auto;padding:5px 0 19px}
+.category{white-space:nowrap;background:var(--card);color:var(--muted);border:1px solid var(--line);border-radius:30px;padding:9px 15px;font-size:12px}
+.category.active{background:var(--card2);color:var(--accent);border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;overflow:hidden;transition:.2s}
+.card:hover{transform:translateY(-4px);border-color:var(--accent)}
+.visual{height:155px;display:grid;place-items:center;font-size:67px}
+.card-content{padding:18px}
+.meta{font-size:11px;color:var(--accent);font-weight:bold;margin-bottom:12px}
+.card h3{font-size:18px;line-height:1.4;margin-bottom:9px}
+.card p{font-size:13px;color:var(--muted);line-height:1.6;min-height:42px}
+.card-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:18px}
+.read{border:0;background:none;color:var(--accent);font-weight:bold}
+.heart{width:36px;height:36px;border-radius:10px;background:var(--card2);border:1px solid var(--line);color:var(--muted);font-size:18px}
+.heart.saved{color:#ff6387}
+.empty{grid-column:1/-1;text-align:center;padding:50px;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:25px;text-align:center;color:var(--muted);font-size:12px}
+
+/* Savol oynasi */
+.modal{display:none;position:fixed;inset:0;z-index:30;background:#000c;padding:18px;overflow:auto}
+.modal.show{display:block}
+.modal-box{max-width:760px;margin:25px auto;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line);color:var(--accent);font-weight:bold;font-size:12px}
+.close{width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:var(--card2);color:var(--text);font-size:22px}
+.modal-visual{height:210px;display:grid;place-items:center;font-size:100px}
+.modal-content{padding:24px}
+.modal-content h2{font-size:clamp(24px,5vw,36px);margin-bottom:14px}
+.modal-content p{color:var(--muted);font-size:14px;line-height:1.8}
+.answer{background:var(--card2);border:1px solid var(--line);padding:18px;border-radius:13px;margin-top:20px}
+.answer h3{font-size:17px;margin-bottom:9px}
+.impact-title{font-size:19px;margin:24px 0 13px}
+.impacts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.impact{padding:15px;border:1px solid var(--line);border-radius:12px}
+.impact b{display:block;font-size:13px;margin-bottom:7px}
+.impact p{font-size:12px}
+.science{margin-top:17px;border-left:3px solid var(--accent);background:var(--card2);padding:15px;border-radius:0 10px 10px 0}
+.science b{color:var(--accent);font-size:12px}
+.modal-actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.modal-actions button{flex:1}
+.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--text);color:var(--bg);padding:12px 18px;border-radius:10px;z-index:60;font-size:13px;transition:.2s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:550px){.grid{grid-template-columns:1fr}.hero{padding:60px 0}.hero h1{letter-spacing:-2px}.stats{gap:22px}.impacts{grid-template-columns:1fr}.modal{padding:8px}.modal-box{margin:8px auto}.modal-content{padding:17px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <div class="logo">WHAT <span>IF?</span></div>
+    <button class="theme" id="themeBtn" type="button" aria-label="Kun va tun rejimi">☀️</button>
+  </div>
+</header>
+
+<main>
+  <div class="container hero">
+    <div class="tag">✦ IMKONSIZ SAVOLLAR DUNYOSI</div>
+    <h1>AGAR <span>SHUNDAY</span><br>BO‘LSA-CHI?</h1>
+    <p>O‘zingizni qiziqtirgan savollarni tanlang. Ilm-fan, tabiat, inson va texnologiya olamidagi ajoyib taxminlarni kashf eting.</p>
+    <div class="actions">
+      <button class="primary" id="exploreBtn" type="button">Savollarni ko‘rish ↓</button>
+      <button class="secondary" id="randomBtn" type="button">🎲 Tasodifiy savol</button>
+    </div>
+    <div class="stats">
+      <div><strong id="totalCount">0</strong><small>Savollar</small></div>
+      <div><strong>8</strong><small>Kategoriyalar</small></div>
+      <div><strong>∞</strong><small>Tasavvur</small></div>
+    </div>
+  </div>
+
+  <section class="container questions" id="questions">
+    <div class="heading">
+      <h2>Savollar olami</h2>
+      <p>Biror savolni tanlang va uning javobini o‘rganing.</p>
+    </div>
+    <div class="toolbar">
+      <input class="search" id="searchInput" type="search" placeholder="Savol qidirish...">
+      <button class="filter active" id="allBtn" type="button">Barchasi</button>
+      <button class="filter" id="favBtn" type="button">♥ Sevimlilar</button>
+    </div>
+    <div class="categories" id="categoryList"></div>
+    <div class="grid" id="questionGrid"></div>
+  </section>
+</main>
+
+<footer>WHAT IF? — Savol berishdan qo‘rqmang. © 2026</footer>
+
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span id="modalCategory">KATEGORIYA</span>
+      <button class="close" id="closeBtn" type="button">×</button>
+    </div>
+    <div class="modal-visual" id="modalVisual">🌍</div>
+    <div class="modal-content">
+      <h2 id="modalTitle"></h2>
+      <p id="modalIntro"></p>
+      <div class="answer">
+        <h3>🔍 Nima sodir bo‘ladi?</h3>
+        <p id="modalAnswer"></p>
+      </div>
+      <h3 class="impact-title">Dunyoga ta’siri</h3>
+      <div class="impacts" id="modalImpacts"></div>
+      <div class="science">
+        <b>🧠 ILMIY IZOH</b>
+        <p id="modalScience" style="margin-top:6px"></p>
+      </div>
+      <div class="modal-actions">
+        <button class="secondary" id="modalFavBtn" type="button">♡ Sevimlilarga qo‘shish</button>
+        <button class="primary" id="shareBtn" type="button">↗ Ulashish</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ========== SAVOLLAR ========== */
+const questionsData = [
+{
+ id:1,cat:"Yer",icon:"🌍",color:"linear-gradient(135deg,#06445b,#138c9b)",
+ title:"Agar Yer aylanishdan to‘xtasa nima bo‘ladi?",
+ short:"Sayyoramiz birdaniga aylanishdan to‘xtasa, hayot qanday o‘zgaradi?",
+ intro:"Tasavvur qiling: Yer o‘z o‘qi atrofida aylanishni birdaniga to‘xtatdi.",
+ answer:"Yer yuzasidagi jismlar inersiya sabab avvalgi harakatini davom ettirishga intiladi. Atmosfera va okeanlar ham harakatda qoladi. Natijada kuchli shamollar, ulkan suv siljishlari va katta vayronagarchiliklar yuz berishi mumkin.",
+ impacts:[["🌪️ Atmosfera","Havo massalari katta tezlikda harakatlanishda davom etadi."],["🌊 Okeanlar","Suv massalari qirg‘oqlarga kuchli ta’sir ko‘rsatishi mumkin."],["🌞 Kun va tun","Kun va tun tartibi butunlay o‘zgaradi."],["🌱 Tabiat","Iqlim va ekotizimlar jiddiy o‘zgaradi."]],
+ science:"Bu hodisa inersiya qonuni bilan bog‘liq. Yer bilan birga atmosfera va okeanlar ham aylanadi."
+},
+{
+ id:2,cat:"Koinot",icon:"🪐",color:"linear-gradient(135deg,#171044,#5736a8)",
+ title:"Agar Quyosh yo‘qolsa-chi?",
+ short:"Quyosh bo‘lmasa, Yer va boshqa sayyoralarga nima bo‘ladi?",
+ intro:"Quyosh tizimimizning markaziy yulduzi. Uning yo‘qolishi butun tizimga ta’sir qiladi.",
+ answer:"Quyosh nuri Yerga taxminan 8 daqiqa 20 soniyada yetib keladi. Shundan keyin osmon qorong‘ilashadi. Yer Quyoshning tortish kuchisiz avvalgi orbitasidan chiqib, o‘z harakati yo‘nalishida davom etadi.",
+ impacts:[["🌑 Yorug‘lik","Quyosh nuri kelmay qolgach, kunduzgi yorug‘lik yo‘qoladi."],["❄️ Harorat","Yer asta-sekin soviy boshlaydi."],["🛰️ Sayyoralar","Sayyoralar Quyosh atrofidagi orbitalarini davom ettira olmaydi."],["🌿 Hayot","Fotosintez to‘xtashi oziq zanjirlariga ta’sir qiladi."]],
+ science:"Quyosh nuri Yerga taxminan 8 daqiqa 20 soniyada yetib keladi."
+},
+{
+ id:3,cat:"Inson",icon:"🧍",color:"linear-gradient(135deg,#4b183a,#b34c73)",
+ title:"Agar inson 200 yil yashasa-chi?",
+ short:"Uzoq umr ko‘rish jamiyat va hayotni qanday o‘zgartiradi?",
+ intro:"Odamlar odatdagidan ancha uzoq yashay oladigan dunyoni tasavvur qiling.",
+ answer:"Ta’lim, kasb tanlash, oila va jamiyat tushunchalari o‘zgarishi mumkin. Inson hayoti davomida bir nechta kasb egallashi mumkin. Biroq resurslar va sog‘liqni saqlash tizimiga bosim ham ortadi.",
+ impacts:[["🎓 Ta’lim","Inson hayoti davomida qayta-qayta yangi bilim oladi."],["👨‍👩‍👧 Oila","Avlodlar orasidagi munosabatlar o‘zgaradi."],["🏙️ Jamiyat","Aholi soni va resurslarga talab ortishi mumkin."],["💼 Kasb","Bir inson bir nechta sohada ishlashi mumkin."]],
+ science:"Inson umrining davomiyligi genetika, hujayralarning qarishi, kasalliklar va atrof-muhitga bog‘liq."
+},
+{
+ id:4,cat:"Hayvonlar",icon:"🦁",color:"linear-gradient(135deg,#56320c,#c17b22)",
+ title:"Agar hayvonlar gapira olsa-chi?",
+ short:"Hayvonlar insonlar bilan suhbatlasha olsa, dunyo qanday bo‘lardi?",
+ intro:"Agar hayvonlar o‘z fikrlarini inson tilida ifodalay olsa, ular bilan munosabatimiz o‘zgarishi mumkin.",
+ answer:"Hayvonlarning ehtiyojlarini yaxshiroq tushunish imkoniyati paydo bo‘lardi. Uy hayvonlari bilan muloqot qilish osonlashardi. Shu bilan birga, hayvonlar huquqlari va tabiatni muhofaza qilish haqida yangi savollar tug‘ilardi.",
+ impacts:[["🐕 Uy hayvonlari","Ularning ehtiyojlarini tushunish osonlashadi."],["🌳 Tabiat","Yovvoyi hayvonlarni himoya qilishga munosabat o‘zgaradi."],["⚖️ Huquqlar","Hayvonlar huquqlari haqida bahslar ko‘payadi."],["🔬 Ilm-fan","Hayvonlar tafakkurini o‘rganish rivojlanadi."]],
+ science:"Hayvonlar tovushlar, hidlar va tana harakatlari orqali muloqot qiladi. Bu inson tilidagi nutq bilan bir xil emas."
+},
+{
+ id:5,cat:"Texnologiya",icon:"🤖",color:"linear-gradient(135deg,#073d43,#168f91)",
+ title:"Agar sun’iy intellekt insondan aqlliroq bo‘lsa-chi?",
+ short:"Juda kuchli AI insoniyat kelajagini qanday o‘zgartirishi mumkin?",
+ intro:"Sun’iy intellekt ko‘plab vazifalarni insondan yaxshiroq bajara oladigan kelajakni tasavvur qiling.",
+ answer:"Tibbiyot, ta’lim va ilm-fan tez rivojlanishi mumkin. Shu bilan birga, xavfsizlik, maxfiylik, ish o‘rinlari va qarorlar ustidan nazorat kabi masalalar muhimlashadi.",
+ impacts:[["🏥 Tibbiyot","Kasalliklarni aniqlash tezlashishi mumkin."],["📚 Ta’lim","Har bir inson uchun moslashtirilgan ta’lim rivojlanadi."],["💼 Ish","Ayrim kasblar o‘zgaradi, yangi kasblar paydo bo‘ladi."],["🔐 Xavfsizlik","AI tizimlarini nazorat qilish muhim bo‘ladi."]],
+ science:"Bugungi AI tizimlari ayrim vazifalarda kuchli, ammo inson kabi umumiy tushunishga ega ekanligi isbotlanmagan."
+},
+{
+ id:6,cat:"Tabiat",icon:"🌳",color:"linear-gradient(135deg,#123b23,#4b9a48)",
+ title:"Agar barcha daraxtlar yo‘qolsa-chi?",
+ short:"Daraxtlarsiz sayyorada tabiat va insoniyatga nima bo‘ladi?",
+ intro:"Yer yuzidagi barcha daraxtlar yo‘qolib qolganini tasavvur qiling.",
+ answer:"Ko‘plab hayvonlar yashash joyidan ayriladi. O‘rmon ekotizimlari buziladi, tuproq eroziyasi kuchayadi va uglerod aylanishi o‘zgaradi.",
+ impacts:[["🐒 Hayvonlar","O‘rmon hayvonlari yashash joyini yo‘qotadi."],["🌧️ Suv","Suv aylanishi va yog‘ingarchilikka ta’sir qiladi."],["🌍 Iqlim","Uglerod muvozanati o‘zgaradi."],["🌱 Tuproq","Tuproq eroziyasi kuchayishi mumkin."]],
+ science:"Daraxtlar fotosintez orqali karbonat angidridni yutadi va kislorod chiqaradi."
+},
+{
+ id:7,cat:"Vaqt",icon:"⏳",color:"linear-gradient(135deg,#3a285a,#9875d9)",
+ title:"Agar vaqtni to‘xtata olsak-chi?",
+ short:"Inson vaqtni to‘xtatish imkoniga ega bo‘lsa nima yuz beradi?",
+ intro:"Atrofdagi barcha jarayonlar to‘xtab, faqat siz harakatlana oladigan holatni tasavvur qiling.",
+ answer:"Bu fantastik g‘oya, ammo fizikada vaqtni hamma uchun to‘liq to‘xtatib, bir kishining harakatlanishiga imkon beradigan ma’lum mexanizm yo‘q. Yorug‘lik va havo qanday ishlashi ham muammoli bo‘lardi.",
+ impacts:[["👤 Inson","Bunday holat ko‘plab fizik savollar tug‘diradi."],["💡 Yorug‘lik","Yorug‘lik harakati to‘xtasa, ko‘rish imkonsiz bo‘lishi mumkin."],["🌬️ Havo","Havo molekulalari harakatlanmasa, nafas olish muammoga aylanadi."],["⚛️ Fizika","Bu holat ma’lum fizik qonunlarga mos kelmaydi."]],
+ science:"Nisbiylik nazariyasida vaqt kuzatuvchining tezligi va gravitatsiya ta’sirida turlicha o‘tishi mumkin."
+},
+{
+ id:8,cat:"Yer",icon:"🌊",color:"linear-gradient(135deg,#06324a,#168bb0)",
+ title:"Agar okeanlar qurib qolsa-chi?",
+ short:"Yer yuzida okeanlar bo‘lmasa, sayyoramiz qanday ko‘rinadi?",
+ intro:"Sayyoramizdagi barcha okean suvlari yo‘qolgan dunyoni tasavvur qiling.",
+ answer:"Suv aylanishi keskin buziladi. Dengiz hayotining katta qismi yo‘qoladi, iqlim keskin o‘zgaradi va ko‘plab hududlarda yashash sharoiti yomonlashadi.",
+ impacts:[["🐠 Dengiz hayoti","Dengiz ekotizimlari yashash muhitini yo‘qotadi."],["🌦️ Iqlim","Okeanlarning issiqlikni taqsimlash vazifasi yo‘qoladi."],["💧 Suv","Bug‘lanish va yog‘ingarchilik tizimi o‘zgaradi."],["🏝️ Geografiya","Okean tubidagi tog‘lar va vodiylar ochilib qoladi."]],
+ science:"Okeanlar Yer iqlimini boshqarishda katta rol o‘ynaydi."
+},
+{
+ id:9,cat:"Inson",icon:"🧠",color:"linear-gradient(135deg,#30204c,#8256a6)",
+ title:"Agar inson miyasi 100% ishlasa-chi?",
+ short:"Miya imkoniyatlarining barchasidan foydalansak nima bo‘ladi?",
+ intro:"Odamlar miyamizning faqat kichik qismini ishlatadi degan mashhur fikr bor. Ammo bu ilmiy jihatdan to‘g‘ri emas.",
+ answer:"Inson miyasi kundalik hayotda turli vazifalar uchun ko‘plab hududlarini ishlatadi. 100% ishlash degani yashirin superqobiliyatlarni ochish emas. Barcha neyronlarni bir vaqtda faollashtirish foydali holat bo‘lmasligi mumkin.",
+ impacts:[["🧩 Xotira","Xotira ko‘plab miya tarmoqlariga bog‘liq."],["⚡ Energiya","Miya tanadagi energiyaning katta qismini sarflaydi."],["🧠 Tafakkur","Fikrlash turli miya hududlarining hamkorligidir."],["🔬 Ilm","Miya faoliyatini o‘rganish davom etmoqda."]],
+ science:"Miya deyarli barcha qismlaridan foydalanadi. 'Miyaning 10 foizi' degan gap afsonadir."
+},
+{
+ id:10,cat:"Hayvonlar",icon:"🐝",color:"linear-gradient(135deg,#563d0c,#c99b32)",
+ title:"Agar asalarilar yo‘qolib ketsa-chi?",
+ short:"O‘simliklar va oziq-ovqat tizimi qanday ta’sirlanadi?",
+ intro:"Asalarilar ko‘plab o‘simliklarni changlatishda muhim rol o‘ynaydi.",
+ answer:"Asalarilarning yo‘qolishi changlanishga bog‘liq ekinlar va yovvoyi o‘simliklarga zarar yetkazadi. Bu oziq-ovqat xilma-xilligiga ta’sir qilishi mumkin.",
+ impacts:[["🌸 O‘simliklar","Ayrim o‘simliklarning ko‘payishi qiyinlashadi."],["🍎 Oziq-ovqat","Ba’zi meva va sabzavotlar hosildorligi kamayishi mumkin."],["🦋 Ekotizim","Changlatuvchilarga bog‘liq tizimlar zaiflashadi."],["🌾 Dehqonchilik","Changlatish xarajatlari oshishi mumkin."]],
+ science:"Asalarilar muhim changlatuvchilar, lekin boshqa hasharotlar va shamol ham changlatishda qatnashadi."
+},
+{
+ id:11,cat:"Texnologiya",icon:"🚗",color:"linear-gradient(135deg,#172d43,#3275a8)",
+ title:"Agar barcha avtomobillar elektrda yursa-chi?",
+ short:"Benzinli mashinalar o‘rnini elektromobillar egallasa nima bo‘ladi?",
+ intro:"Butun dunyodagi avtomobillar elektr energiyasida harakatlanadigan kelajakni tasavvur qiling.",
+ answer:"Shahar havosidagi avtomobil chiqindi gazlari kamayishi mumkin. Biroq elektr energiyasi ishlab chiqarish, batareyalar uchun xomashyo qazib olish va ularni qayta ishlash muhim bo‘lib qoladi.",
+ impacts:[["🌫️ Havo","Shaharlarda avtomobillardan chiqadigan gazlar kamayadi."],["🔋 Batareya","Batareyalarni qayta ishlash muhimlashadi."],["⚡ Energiya","Elektr tarmoqlariga talab ortadi."],["🏙️ Shahar","Transport shovqini kamayishi mumkin."]],
+ science:"Elektromobillarning ekologik ta’siri elektr energiyasi manbasi va batareya ishlab chiqarishga ham bog‘liq."
+},
+{
+ id:12,cat:"Koinot",icon:"🌌",color:"linear-gradient(135deg,#140d36,#4c3c91)",
+ title:"Agar Yerning ikkita Oyi bo‘lsa-chi?",
+ short:"Ikkinchi tabiiy yo‘ldosh sayyoramizga qanday ta’sir qilishi mumkin?",
+ intro:"Osmonda bitta emas, ikkita Oy ko‘rinadigan dunyoni tasavvur qiling.",
+ answer:"Ikkinchi Oyning massasi va orbitasiga qarab, dengiz suvlarining ko‘tarilishi va pasayishi murakkablashishi mumkin. Tungi osmon yorqinroq ko‘rinardi. Ikki yo‘ldoshning gravitatsion ta’siri orbitalarning barqarorligiga ham ta’sir qilishi mumkin.",
+ impacts:[["🌊 Dengiz","Suv ko‘tarilishi va pasayishi tartibi o‘zgarishi mumkin."],["🌙 Osmon","Tungi osmon boshqacha ko‘rinadi."],["🛰️ Orbitlar","Ikki yo‘ldosh bir-birining harakatiga ta’sir qiladi."],["🌍 Tabiat","Ayrim hayvonlarning tabiiy ritmlari o‘zgarishi mumkin."]],
+ science:"Oy Yer okeanlaridagi suv ko‘tarilishi va pasayishining asosiy sabablaridan biridir. Ikkinchi yo‘ldoshning ta’siri uning massasi va orbitasiga bog‘liq."
+}
+];
+
+/* ========== ELEMENTLAR ========== */
+const el = id => document.getElementById(id);
+let selectedCategory = "Barchasi";
+let favorites = [];
+let showFavorites = false;
+let currentQuestion = null;
+
+try {
+  const stored = JSON.parse(localStorage.getItem("whatif_favorites") || "[]");
+  if (Array.isArray(stored)) favorites = stored;
+} catch(error) {
+  favorites = [];
+}
+
+/* ========== XABAR ========== */
+function notify(message){
+  const box=el("toast");
+  box.textContent=message;
+  box.classList.add("show");
+  clearTimeout(window.toastTimer);
+  window.toastTimer=setTimeout(()=>box.classList.remove("show"),2200);
+}
+
+/* ========== MAVZU ========== */
+function setTheme(theme){
+  document.body.classList.toggle("light",theme==="light");
+  el("themeBtn").textContent=theme==="light"?"🌙":"☀️";
+  try{localStorage.setItem("whatif_theme",theme)}catch(e){}
+}
+let savedTheme="dark";
+try{savedTheme=localStorage.getItem("whatif_theme")||"dark"}catch(e){}
+setTheme(savedTheme);
+el("themeBtn").addEventListener("click",function(){
+  setTheme(document.body.classList.contains("light")?"dark":"light");
+});
+
+/* ========== KATEGORIYALAR ========== */
+const categories=["Barchasi","Yer","Koinot","Inson","Hayvonlar","Texnologiya","Tabiat","Vaqt"];
+
+function drawCategories(){
+  el("categoryList").innerHTML="";
+  categories.forEach(function(name){
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="category"+(selectedCategory===name?" active":"");
+    button.textContent=name;
+    button.addEventListener("click",function(){
+      selectedCategory=name;
+      drawCategories();
+      drawQuestions();
+    });
+    el("categoryList").appendChild(button);
+  });
+}
+
+/* ========== SAVOLLARNI CHIQARISH ========== */
+function drawQuestions(){
+  const grid=el("questionGrid");
+  const search=el("searchInput").value.toLowerCase().trim();
+
+  const filtered=questionsData.filter(function(q){
+    const categoryOK=selectedCategory==="Barchasi"||q.cat===selectedCategory;
+    const favoriteOK=!showFavorites||favorites.includes(q.id);
+    const searchOK=(q.title+" "+q.short+" "+q.cat).toLowerCase().includes(search);
+    return categoryOK&&favoriteOK&&searchOK;
+  });
+
+  grid.innerHTML="";
+
+  if(filtered.length===0){
+    grid.innerHTML='<div class="empty">🔎<br><br>Bu yerda hozircha savol topilmadi.</div>';
+    return;
+  }
+
+  filtered.forEach(function(q){
+    const card=document.createElement("article");
+    card.className="card";
+
+    const visual=document.createElement("div");
+    visual.className="visual";
+    visual.style.background=q.color;
+    visual.textContent=q.icon;
+
+    const content=document.createElement("div");
+    content.className="card-content";
+
+    const meta=document.createElement("div");
+    meta.className="meta";
+    meta.textContent=q.cat.toUpperCase();
+
+    const title=document.createElement("h3");
+    title.textContent=q.title;
+
+    const description=document.createElement("p");
+    description.textContent=q.short;
+
+    const bottom=document.createElement("div");
+    bottom.className="card-bottom";
+
+    const read=document.createElement("button");
+    read.className="read";
+    read.type="button";
+    read.textContent="Batafsil o‘rganish →";
+    read.addEventListener("click",function(){openQuestion(q.id)});
+
+    const heart=document.createElement("button");
+    heart.className="heart"+(favorites.includes(q.id)?" saved":"");
+    heart.type="button";
+    heart.textContent=favorites.includes(q.id)?"♥":"♡";
+    heart.setAttribute("aria-label","Sevimlilarga qo‘shish");
+    heart.addEventListener("click",function(){toggleFavorite(q.id)});
+
+    bottom.append(read,heart);
+    content.append(meta,title,description,bottom);
+    card.append(visual,content);
+    grid.appendChild(card);
+  });
+}
+
+/* ========== SEVIMLILAR ========== */
+function saveFavorites(){
+  try{localStorage.setItem("whatif_favorites",JSON.stringify(favorites))}catch(e){}
+}
+function toggleFavorite(id){
+  if(favorites.includes(id)){
+    favorites=favorites.filter(function(x){return x!==id});
+    notify("Sevimlilardan olib tashlandi");
+  }else{
+    favorites.push(id);
+    notify("Sevimlilarga qo‘shildi ♥");
+  }
+  saveFavorites();
+  drawQuestions();
+  updateFavoriteButton();
+}
+function updateFavoriteButton(){
+  if(!currentQuestion)return;
+  el("modalFavBtn").textContent=favorites.includes(currentQuestion.id)
+    ?"♥ Sevimlilardan olib tashlash"
+    :"♡ Sevimlilarga qo‘shish";
+}
+
+/* ========== SAVOL OYNASI ========== */
+function openQuestion(id){
+  const q=questionsData.find(function(item){return item.id===id});
+  if(!q)return;
+  currentQuestion=q;
+
+  el("modalCategory").textContent=q.cat.toUpperCase()+" • WHAT IF?";
+  el("modalVisual").textContent=q.icon;
+  el("modalVisual").style.background=q.color;
+  el("modalTitle").textContent=q.title;
+  el("modalIntro").textContent=q.intro;
+  el("modalAnswer").textContent=q.answer;
+  el("modalScience").textContent=q.science;
+
+  const impacts=el("modalImpacts");
+  impacts.innerHTML="";
+  q.impacts.forEach(function(item){
+    const box=document.createElement("div");
+    box.className="impact";
+    const heading=document.createElement("b");
+    heading.textContent=item[0];
+    const text=document.createElement("p");
+    text.textContent=item[1];
+    box.append(heading,text);
+    impacts.appendChild(box);
+  });
+
+  updateFavoriteButton();
+  el("modal").classList.add("show");
+  document.body.style.overflow="hidden";
+}
+
+function closeQuestion(){
+  el("modal").classList.remove("show");
+  document.body.style.overflow="";
+}
+
+el("closeBtn").addEventListener("click",closeQuestion);
+el("modal").addEventListener("click",function(event){
+  if(event.target===el("modal"))closeQuestion();
+});
+document.addEventListener("keydown",function(event){
+  if(event.key==="Escape")closeQuestion();
+});
+
+el("modalFavBtn").addEventListener("click",function(){
+  if(currentQuestion)toggleFavorite(currentQuestion.id);
+});
+
+/* ========== QIDIRUV VA FILTRLAR ========== */
+el("searchInput").addEventListener("input",drawQuestions);
+
+el("allBtn").addEventListener("click",function(){
+  showFavorites=false;
+  el("allBtn").classList.add("active");
+  el("favBtn").classList.remove("active");
+  drawQuestions();
+});
+el("favBtn").addEventListener("click",function(){
+  showFavorites=true;
+  el("favBtn").classList.add("active");
+  el("allBtn").classList.remove("active");
+  drawQuestions();
+});
+
+/* ========== TASODIFIY SAVOL ========== */
+el("randomBtn").addEventListener("click",function(){
+  const index=Math.floor(Math.random()*questionsData.length);
+  openQuestion(questionsData[index].id);
+});
+
+/* ========== ULASHISH ========== */
+el("shareBtn").addEventListener("click",async function(){
+  if(!currentQuestion)return;
+  const text=currentQuestion.title+"\n"+currentQuestion.short;
+  try{
+    if(navigator.share){
+      await navigator.share({title:"WHAT IF?",text:text,url:location.href});
+    }else if(navigator.clipboard){
+      await navigator.clipboard.writeText(text+" "+location.href);
+      notify("Savol nusxalandi!");
+    }else{
+      notify("Ulashish ushbu brauzerda mavjud emas.");
+    }
+  }catch(error){
+    if(error.name!=="AbortError")notify("Ulashib bo‘lmadi.");
+  }
+});
+
+/* ========== SAHIFA TUGMALARI ========== */
+el("exploreBtn").addEventListener("click",function(){
+  el("questions").scrollIntoView({behavior:"smooth"});
+});
+
+/* ========== ISHGA TUSHIRISH ========== */
+el("totalCount").textContent=questionsData.length;
+drawCategories();
+drawQuestions();
+
+console.log("WHAT IF? muvaffaqiyatli ishga tushdi. Savollar:",questionsData.length);
+</script>
+</body>
+</html>
